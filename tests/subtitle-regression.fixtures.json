@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "engine": "AIOStreams v2.39.3",
-  "description": "Regression fixtures for Bruce Portuguese subtitle rendering. The probed subtitleTracks list is the source of truth for embedded subtitle presence and forced status; subtitles is not required as a second gate. The knownMergedMetadataLimitation case records a provenance limitation after upstream merging.",
+  "description": "Regression fixtures for Portuguese subtitle rendering. Probed subtitleTracks take priority and determine forced status per track. When no probed tracks exist, stream.subtitles is accepted only for the documented probe, indexer, or addon media-info provenance.",
   "cases": [
     {
       "id": "pt-normal",
@@ -164,7 +164,7 @@
     },
     {
       "id": "subtitle-list-without-track",
-      "label": "Portuguese subtitle list but no probed track",
+      "label": "Portuguese subtitle language list without a probed track falls back to metadata",
       "parsedFile": {
         "mediaInfoQuality": "probe",
         "subtitles": [
@@ -172,47 +172,35 @@
         ]
       },
       "expect": {
-        "portuguese": false,
+        "portuguese": true,
         "forced": false
       }
     },
     {
       "id": "indexer-metadata",
-      "label": "Indexer-reported Portuguese metadata is not a probe",
+      "label": "Indexer-reported Portuguese subtitle metadata without probed tracks",
       "parsedFile": {
         "mediaInfoQuality": "indexer",
         "subtitles": [
           "Portuguese"
-        ],
-        "subtitleTracks": [
-          {
-            "lang": "Portuguese",
-            "forced": false
-          }
         ]
       },
       "expect": {
-        "portuguese": false,
+        "portuguese": true,
         "forced": false
       }
     },
     {
       "id": "addon-metadata",
-      "label": "Addon-reported Portuguese metadata is not a probe",
+      "label": "Addon-reported Portuguese subtitle metadata without probed tracks",
       "parsedFile": {
         "mediaInfoQuality": "addon",
         "subtitles": [
           "Portuguese"
-        ],
-        "subtitleTracks": [
-          {
-            "lang": "Portuguese",
-            "forced": false
-          }
         ]
       },
       "expect": {
-        "portuguese": false,
+        "portuguese": true,
         "forced": false
       }
     },
@@ -361,6 +349,48 @@
       },
       "knownMergedMetadataLimitation": true,
       "note": "The final Formatter input is indistinguishable from a genuine single-file probe. This fixture documents the current false-positive boundary; it does not claim the underlying source provenance has been proven."
+    },
+    {
+      "id": "probe-empty-track-list-with-portuguese-metadata",
+      "label": "Probe source with empty subtitle track list but Portuguese metadata",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "subtitles": [
+          "Portuguese"
+        ],
+        "subtitleTracks": []
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": false
+      }
+    },
+    {
+      "id": "indexer-metadata-forced-unknown",
+      "label": "Indexer subtitle language metadata does not claim forced status",
+      "parsedFile": {
+        "mediaInfoQuality": "indexer",
+        "subtitles": [
+          "Portuguese"
+        ]
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": false
+      }
+    },
+    {
+      "id": "unknown-provenance-subtitles",
+      "label": "Unknown provenance does not create a subtitle claim",
+      "parsedFile": {
+        "subtitles": [
+          "Portuguese"
+        ]
+      },
+      "expect": {
+        "portuguese": false,
+        "forced": false
+      }
     }
   ]
 }
