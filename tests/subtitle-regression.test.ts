@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import { CustomFormatter } from '../node_modules/.cache/aiostreams-v2.39.3/packages/core/src/formatters/custom.ts';
 import { validateTemplate } from '../node_modules/.cache/aiostreams-v2.39.3/packages/core/src/formatters/engine/parser.ts';
 
-const root = new URL('../', import.meta.url);
 const formatterConfig = JSON.parse(fs.readFileSync(new URL('../Bruce_AIOStreams_PTBR.json', import.meta.url), 'utf8'));
 const fixtureSet = JSON.parse(fs.readFileSync(new URL('./subtitle-regression.fixtures.json', import.meta.url), 'utf8'));
 const clean = (value: string) => value.replace(/[\u180b-\u180d\u200b-\u200f\u2060-\u206f\ufeff]/g, '');
