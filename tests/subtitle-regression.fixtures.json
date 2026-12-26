@@ -1,0 +1,396 @@
+{
+  "schemaVersion": 1,
+  "engine": "AIOStreams v2.39.3",
+  "description": "Regression fixtures for Portuguese subtitle rendering. Probed subtitleTracks take priority and determine forced status per track. When no probed tracks exist, stream.subtitles is accepted only for the documented probe, indexer, or addon media-info provenance.",
+  "cases": [
+    {
+      "id": "pt-normal",
+      "label": "Portuguese normal embedded track",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "mediaInfoSource": "stremthru",
+        "subtitles": [
+          "Portuguese"
+        ],
+        "subtitleTracks": [
+          {
+            "lang": "Portuguese",
+            "forced": false
+          }
+        ]
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": false
+      }
+    },
+    {
+      "id": "pt-forced",
+      "label": "Portuguese forced embedded track",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "mediaInfoSource": "stremthru",
+        "subtitles": [
+          "Portuguese"
+        ],
+        "subtitleTracks": [
+          {
+            "lang": "Portuguese",
+            "forced": true
+          }
+        ]
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": true
+      }
+    },
+    {
+      "id": "pt-br-code",
+      "label": "Portuguese Brazilian track code",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "subtitles": [
+          "Portuguese"
+        ],
+        "subtitleTracks": [
+          {
+            "lang": "pt-BR",
+            "forced": false
+          }
+        ]
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": false
+      }
+    },
+    {
+      "id": "pt-code",
+      "label": "Portuguese ISO short code",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "subtitles": [
+          "Portuguese"
+        ],
+        "subtitleTracks": [
+          {
+            "lang": "pt",
+            "forced": false
+          }
+        ]
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": false
+      }
+    },
+    {
+      "id": "por-code",
+      "label": "Portuguese ISO 639-2 code",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "subtitles": [
+          "Portuguese"
+        ],
+        "subtitleTracks": [
+          {
+            "lang": "por",
+            "forced": false
+          }
+        ]
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": false
+      }
+    },
+    {
+      "id": "pob-code",
+      "label": "Brazilian Portuguese legacy code",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "subtitles": [
+          "Portuguese"
+        ],
+        "subtitleTracks": [
+          {
+            "lang": "pob",
+            "forced": false
+          }
+        ]
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": false
+      }
+    },
+    {
+      "id": "english-only",
+      "label": "English subtitles only",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "subtitles": [
+          "English"
+        ],
+        "subtitleTracks": [
+          {
+            "lang": "English",
+            "forced": false
+          }
+        ]
+      },
+      "expect": {
+        "portuguese": false,
+        "forced": false
+      }
+    },
+    {
+      "id": "track-without-subtitle-list",
+      "label": "Portuguese track but no parsed subtitles list",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "subtitleTracks": [
+          {
+            "lang": "Portuguese",
+            "forced": false
+          }
+        ]
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": false
+      }
+    },
+    {
+      "id": "subtitle-list-without-track",
+      "label": "Portuguese subtitle language list without a probed track falls back to metadata",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "subtitles": [
+          "Portuguese"
+        ]
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": false
+      }
+    },
+    {
+      "id": "indexer-metadata",
+      "label": "Indexer-reported Portuguese subtitle metadata without probed tracks",
+      "parsedFile": {
+        "mediaInfoQuality": "indexer",
+        "subtitles": [
+          "Portuguese"
+        ]
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": false
+      }
+    },
+    {
+      "id": "addon-metadata",
+      "label": "Addon-reported Portuguese subtitle metadata without probed tracks",
+      "parsedFile": {
+        "mediaInfoQuality": "addon",
+        "subtitles": [
+          "Portuguese"
+        ]
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": false
+      }
+    },
+    {
+      "id": "unconfirmed-metadata",
+      "label": "Unconfirmed Portuguese metadata",
+      "parsedFile": {
+        "subtitles": [
+          "Portuguese"
+        ],
+        "subtitleTracks": [
+          {
+            "lang": "Portuguese",
+            "forced": false
+          }
+        ]
+      },
+      "expect": {
+        "portuguese": false,
+        "forced": false
+      }
+    },
+    {
+      "id": "filename-language-only",
+      "label": "Portuguese found only in filename/audio language metadata",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "languages": [
+          "Portuguese"
+        ]
+      },
+      "expect": {
+        "portuguese": false,
+        "forced": false
+      }
+    },
+    {
+      "id": "portuguese-list-english-track",
+      "label": "Portuguese list with English track",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "subtitles": [
+          "Portuguese"
+        ],
+        "subtitleTracks": [
+          {
+            "lang": "English",
+            "forced": false
+          }
+        ]
+      },
+      "expect": {
+        "portuguese": false,
+        "forced": false
+      }
+    },
+    {
+      "id": "english-list-portuguese-track",
+      "label": "English list with Portuguese track",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "subtitles": [
+          "English"
+        ],
+        "subtitleTracks": [
+          {
+            "lang": "Portuguese",
+            "forced": false
+          }
+        ]
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": false
+      }
+    },
+    {
+      "id": "forced-other-language",
+      "label": "Portuguese normal plus English forced must not label Portuguese as forced",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "subtitles": [
+          "Portuguese",
+          "English"
+        ],
+        "subtitleTracks": [
+          {
+            "lang": "Portuguese",
+            "forced": false
+          },
+          {
+            "lang": "English",
+            "forced": true
+          }
+        ]
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": false
+      }
+    },
+    {
+      "id": "forced-portuguese-among-normal",
+      "label": "Portuguese forced track among normal tracks",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "subtitles": [
+          "Portuguese",
+          "English"
+        ],
+        "subtitleTracks": [
+          {
+            "lang": "Portuguese",
+            "forced": true
+          },
+          {
+            "lang": "English",
+            "forced": false
+          }
+        ]
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": true
+      }
+    },
+    {
+      "id": "known-merged-metadata-limitation",
+      "label": "Known limitation: two independently merged metadata sources both say Portuguese",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "mediaInfoSource": "stremthru",
+        "subtitles": [
+          "Portuguese"
+        ],
+        "subtitleTracks": [
+          {
+            "lang": "Portuguese",
+            "forced": false
+          }
+        ]
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": false
+      },
+      "knownMergedMetadataLimitation": true,
+      "note": "The final Formatter input is indistinguishable from a genuine single-file probe. This fixture documents the current false-positive boundary; it does not claim the underlying source provenance has been proven."
+    },
+    {
+      "id": "probe-empty-track-list-with-portuguese-metadata",
+      "label": "Probe source with empty subtitle track list but Portuguese metadata",
+      "parsedFile": {
+        "mediaInfoQuality": "probe",
+        "subtitles": [
+          "Portuguese"
+        ],
+        "subtitleTracks": []
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": false
+      }
+    },
+    {
+      "id": "indexer-metadata-forced-unknown",
+      "label": "Indexer subtitle language metadata does not claim forced status",
+      "parsedFile": {
+        "mediaInfoQuality": "indexer",
+        "subtitles": [
+          "Portuguese"
+        ]
+      },
+      "expect": {
+        "portuguese": true,
+        "forced": false
+      }
+    },
+    {
+      "id": "unknown-provenance-subtitles",
+      "label": "Unknown provenance does not create a subtitle claim",
+      "parsedFile": {
+        "subtitles": [
+          "Portuguese"
+        ]
+      },
+      "expect": {
+        "portuguese": false,
+        "forced": false
+      }
+    }
+  ]
+}
