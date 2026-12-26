@@ -44,7 +44,7 @@ for (const fixture of fixtureSet.cases) {
 
   const rendered = await engine.format(stream);
   const description = clean(rendered.description);
-  const portugueseLines = description.split('\\n').filter(line => line.includes('🗨️ Português'));
+  const portugueseLines = description.split('\n').filter(line => line.includes('🗨️ Português'));
   const hasPortuguese = portugueseLines.length > 0;
   const hasForced = portugueseLines.some(line => line.includes('⚡ Forçadas'));
 
@@ -60,5 +60,5 @@ for (const fixture of fixtureSet.cases) {
   }
 }
 
-console.log(`\\nSubtitle regression suite: ${fixtureSet.cases.length - knownLimitations} pass, ${knownLimitations} documented known limitation(s).`);
+console.log(`\nSubtitle regression suite: ${fixtureSet.cases.length - knownLimitations} pass, ${knownLimitations} documented known limitation(s).`);
 console.log('Engine: official AIOStreams v2.39.3; Formatter loaded directly from the Bruce JSON.');
