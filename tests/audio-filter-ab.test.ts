@@ -85,7 +85,6 @@ const scenarios = [
   { name: '40-audio-tracks', stream: { ...baseStream, parsedFile: { mediaInfoQuality: 'probe', audioTracks: stressTracks } } }
 ];
 const WARMUP = 60, ITERATIONS = 300, ROUNDS = 7;
-const samples: Record<string, number[]> = { baseline: [], reordered: [] };
 async function batch(engine: CustomFormatter, stream: any) {
   for (let i = 0; i < WARMUP; i++) await engine.format(stream);
   const times = [];
