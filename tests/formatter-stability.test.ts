@@ -71,12 +71,12 @@ assert.ok(incompleteTrack.includes('2.0'), `Fallback channels were lost when a p
 assert.ok(!/undefined|null|NaN|unknown_(string|number)_modifier/i.test(incompleteTrack), `Incomplete track leaked a placeholder: ${incompleteTrack}`);
 console.log('PASS  incomplete audio track with valid summary fallback');
 
-const hiddenGroup = await render({
-  releaseGroup: 'MUST_NOT_BE_RENDERED',
-  parsedFile: { releaseGroup: 'MUST_NOT_BE_RENDERED' }
+const visibleGroup = await render({
+  releaseGroup: 'BRUCE_GROUP_TEST',
+  parsedFile: { releaseGroup: 'BRUCE_GROUP_TEST' }
 });
-assert.ok(!hiddenGroup.includes('MUST_NOT_BE_RENDERED') && !hiddenGroup.includes('Grupo:'), 'Release group row must remain absent');
-console.log('PASS  release-group row remains removed');
+assert.ok(visibleGroup.includes('Grupo: BRUCE_GROUP_TEST'), `Release group row was not rendered: ${visibleGroup}`);
+console.log('PASS  release-group row is restored');
 
 console.log('Formatter stability suite: 4 scenarios passed.');
 console.log('Engine: official AIOStreams v2.39.3; this test requires the pinned local engine checkout.');
