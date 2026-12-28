@@ -18,7 +18,6 @@ const ctx = { userData: { preferredLanguages: ['Portuguese'], requiredLanguages:
 const make = (cfg) => new CustomFormatter(cfg.name, cfg.description, ctx as any);
 const baseline = make(config);
 const variant = make(candidate);
-const clean = (s: string) => s.replace(/[\u180b-\u180d\u200b-\u200f\u2060-\u206f\ufeff]/g, '');
 const baseStream = { type: 'debrid', filename: 'AB.Audio.Test.1080p.WEB-DL.mkv', size: 1500000000, proxied: false, addon: { name: 'A/B Test' }, service: { id: 'realdebrid', cached: true } };
 
 for (const fixture of fixtures.cases) {
@@ -28,6 +27,48 @@ for (const fixture of fixtures.cases) {
   assert.deepEqual(b, a, 'Output changed for fixture: ' + fixture.id);
 }
 console.log('PASS exact output parity across ' + fixtures.cases.length + ' subtitle fixtures');
+
+const audioCases = [
+  { id: 'audio-no-tracks', tracks: [] },
+  { id: 'audio-portuguese-english', tracks: [
+    { lang: 'Portuguese', tags: ['DD+'], codec: 'eac3', channels: '5.1' },
+    { lang: 'English', tags: ['AAC'], codec: 'aac', channels: '2.0' }
+  ] },
+  { id: 'audio-commentary-flag', tracks: [
+    { lang: 'Portuguese', tags: ['AAC'], codec: 'aac', channels: '2.0' },
+    { lang: 'English', tags: ['EAC3'], codec: 'eac3', channels: '5.1', commentary: true }
+  ] },
+  { id: 'audio-visual-impaired-flag', tracks: [
+    { lang: 'Portuguese', tags: ['AAC'], codec: 'aac', channels: '2.0' },
+    { lang: 'English', tags: ['AC3'], codec: 'ac3', channels: '2.0', visualImpaired: true }
+  ] },
+  { id: 'audio-commentary-title', tracks: [
+    { lang: 'Portuguese', tags: ['AAC'], codec: 'aac', channels: '2.0' },
+    { lang: 'English', tags: ['EAC3'], codec: 'eac3', channels: '5.1', title: 'Director Commentary' }
+  ] },
+  { id: 'audio-description-title', tracks: [
+    { lang: 'Portuguese', tags: ['AAC'], codec: 'aac', channels: '2.0' },
+    { lang: 'English', tags: ['AC3'], codec: 'ac3', channels: '2.0', title: 'Audio Description' }
+  ] },
+  { id: 'audio-description-hyphen-variants', tracks: [
+    { lang: 'Portuguese', tags: ['DD+'], codec: 'eac3', channels: '5.1' },
+    { lang: 'English', tags: ['AAC'], codec: 'aac', channels: '2.0', title: 'Audio-Description' },
+    { lang: 'English', tags: ['AAC'], codec: 'aac', channels: '2.0', title: 'Audio_Description' }
+  ] },
+  { id: 'audio-mixed-kept-and-excluded', tracks: [
+    { lang: 'Portuguese', tags: ['DD+'], codec: 'eac3', channels: '5.1' },
+    { lang: 'English', tags: ['AAC'], codec: 'aac', channels: '2.0', commentary: true },
+    { lang: 'English', tags: ['AC3'], codec: 'ac3', channels: '2.0', title: 'Audio Description' },
+    { lang: 'Japanese', tags: ['DTS'], codec: 'dts', channels: '5.1' }
+  ] }
+];
+for (const testCase of audioCases) {
+  const stream = { ...baseStream, parsedFile: { mediaInfoQuality: 'probe', audioTracks: testCase.tracks } } as any;
+  const a = await baseline.format(stream);
+  const b = await variant.format(stream);
+  assert.deepEqual(b, a, 'Audio output changed for case: ' + testCase.id);
+}
+console.log('PASS exact output parity across ' + audioCases.length + ' audio filter cases');
 
 const stressTracks = Array.from({ length: 40 }, (_, i) => ({
   lang: i % 2 ? 'English' : 'Portuguese',
@@ -69,5 +110,5 @@ for (const scenario of scenarios) {
     changePercent: Number((((candidateMs / baseMs) - 1) * 100).toFixed(2)) });
 }
 console.log(JSON.stringify({ engine: 'AIOStreams v2.39.3', candidate: 'same AND predicates, reordered to evaluate title exclusion first',
-  note: 'Diagnostic only. No production template changed.', fixtureCount: fixtures.cases.length,
+  note: 'Diagnostic only. No production template changed.', subtitleFixtureCount: fixtures.cases.length, audioFilterCaseCount: audioCases.length,
   filterOccurrences: occurrences, iterationsPerBatch: ITERATIONS, roundsPerBatch: ROUNDS, results }, null, 2));
