@@ -9,6 +9,7 @@ Requirements: Node.js 24 or newer, Git, and network access for the one-time offi
 ```sh
 node scripts/setup-test-engine.mjs
 npx --yes tsx tests/subtitle-regression.test.ts
+npx --yes tsx tests/formatter-stability.test.ts
 ```
 
 The official runtime is checked out at tag `v2.39.3` under `node_modules/.cache/`; the test script verifies that exact tag and refuses to use a modified cached checkout. The Bruce Formatter itself is read from `Bruce_AIOStreams_PTBR.json`.
