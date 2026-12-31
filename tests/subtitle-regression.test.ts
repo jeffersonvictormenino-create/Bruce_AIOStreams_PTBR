@@ -43,7 +43,7 @@ for (const fixture of fixtureSet.cases) {
 
   const rendered = await engine.format(stream);
   const description = clean(rendered.description);
-  const portugueseLines = description.split('\n').filter(line => line.includes('🇧🇷 Português'));
+  const portugueseLines = description.split('\n').filter(line => line.includes('💬 Português'));
   const hasPortuguese = portugueseLines.length > 0;
   const hasForced = portugueseLines.some(line => line.includes('📌 Forçada'));
 
