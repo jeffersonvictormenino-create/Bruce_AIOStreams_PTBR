@@ -83,12 +83,9 @@ for (const testCase of semanticCases) {
   for (const expected of testCase.include) {
     assert.ok(output.includes(expected), `${testCase.id}: expected retained audio marker ${expected}. Output: ${output}`);
   }
+  const outputTokens = output.toUpperCase().split(/[^A-Z0-9+]+/);
   for (const forbidden of testCase.exclude) {
-    const escaped = forbidden.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\  for (const forbidden of testCase.exclude) {
-    assert.ok(!output.includes(forbidden), `${testCase.id}: excluded track marker ${forbidden} leaked into output. Output: ${output}`);
-  }');
-    const wholeToken = new RegExp(`(^|[^A-Z0-9])${escaped}([^A-Z0-9]|$)`, 'i');
-    assert.ok(!wholeToken.test(output), `${testCase.id}: excluded track marker ${forbidden} leaked into output. Output: ${output}`);
+    assert.ok(!outputTokens.includes(forbidden.toUpperCase()), `${testCase.id}: excluded track marker ${forbidden} leaked into output. Output: ${output}`);
   }
 }
 console.log('PASS direct audio filtering semantics for commentary, audio description and visual-impaired tracks');
