@@ -101,8 +101,9 @@ for (const scenario of scenarios) {
   });
 }
 
-const filterExpression = "stream.audioTracks::where('!commentary','!visualImpaired','!title~commentary|audio description|audio-description|audio_description')";
+const filterExpression = "stream.audioTracks::where('!title~commentary|audio description|audio-description|audio_description','!commentary','!visualImpaired')";
 const filterOccurrences = config.description.split(filterExpression).length - 1;
+assert.equal(filterOccurrences, 14, 'Benchmark metric drifted: expected all 14 audio filters to use the optimized predicate order');
 
 console.log(JSON.stringify({
   engine: 'AIOStreams v2.39.3',
