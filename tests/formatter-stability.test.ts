@@ -111,6 +111,10 @@ assert.ok(torboxUncached.includes('⏳ TB+'), `Uncached TorBox marker was not re
 assert.ok(!torboxUncached.includes('☁️'), `Legacy TorBox cloud marker remains: ${torboxUncached}`);
 assert.equal(count(torboxUncached, 'TB+'), 1, `TorBox label was duplicated: ${torboxUncached}`);
 assert.equal(count(torboxUncached, '⏳'), 1, `TorBox uncached status was duplicated: ${torboxUncached}`);
+const torboxUnknownCache = await render({ service: { id: 'torbox', name: 'TorBox', shortName: 'TB+', cached: null } });
+assert.ok(torboxUnknownCache.includes('TB+'), `TorBox label disappeared with unknown cache state: ${torboxUnknownCache}`);
+assert.ok(!torboxUnknownCache.includes('⚡') && !torboxUnknownCache.includes('⏳'), `Unknown TorBox cache state was presented as known: ${torboxUnknownCache}`);
+assert.equal(count(torboxUnknownCache, 'TB+'), 1, `TorBox label was duplicated with unknown cache state: ${torboxUnknownCache}`);
 console.log('PASS  TorBox cache state replaces the legacy cloud/TB+ marker');
 
 const http = await render({ type: 'http', service: { id: 'none', cached: false } });
