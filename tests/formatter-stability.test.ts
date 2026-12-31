@@ -73,18 +73,19 @@ console.log('PASS  incomplete audio track with valid summary fallback');
 
 const cachedDebrid = await render({ service: { id: 'realdebrid', name: 'Real-Debrid', shortName: 'RD', cached: true } });
 assert.ok(cachedDebrid.includes('⚡'), `Cached debrid status was not rendered: ${cachedDebrid}`);
-assert.ok(cachedDebrid.includes('⚡ Real-Debrid'), `Full Debrid service name was not rendered beside cache status: ${cachedDebrid}`);
+assert.ok(/⚡\s+Real-Debrid/.test(cachedDebrid), `Full Debrid service name was not rendered beside cache status: ${cachedDebrid}`);
 assert.ok(!cachedDebrid.includes('🧲 RD'), `Legacy short service label remains: ${cachedDebrid}`);
 console.log('PASS  cached debrid status and service short name');
 
 const uncachedDebrid = await render({ service: { id: 'realdebrid', name: 'Real-Debrid', shortName: 'RD', cached: false } });
-assert.ok(uncachedDebrid.includes('⏳ Real-Debrid'), `Uncached status and full service name were not rendered together: ${uncachedDebrid}`);
+assert.ok(/⏳\s+Real-Debrid/.test(uncachedDebrid), `Uncached status and full service name were not rendered together: ${uncachedDebrid}`);
 console.log('PASS  uncached debrid status');
 
 const debridWithoutCacheMetadata = await render({
-  service: { id: 'realdebrid', shortName: 'RD' }
+  service: { id: 'realdebrid', name: 'Real-Debrid', shortName: 'RD' }
 });
-assert.ok(debridWithoutCacheMetadata.includes('🧲 RD'), `Debrid service label disappeared without cache metadata: ${debridWithoutCacheMetadata}`);
+assert.ok(debridWithoutCacheMetadata.includes('Real-Debrid'), `Full Debrid service name disappeared without cache metadata: ${debridWithoutCacheMetadata}`);
+assert.ok(!debridWithoutCacheMetadata.includes('🧲 RD'), `Legacy short Debrid label remains: ${debridWithoutCacheMetadata}`);
 assert.ok(!debridWithoutCacheMetadata.includes('⚡') && !debridWithoutCacheMetadata.includes('⏳'), `Missing cache metadata was incorrectly presented as cached/uncached: ${debridWithoutCacheMetadata}`);
 console.log('PASS  missing Debrid cache metadata does not invent a cache state');
 
