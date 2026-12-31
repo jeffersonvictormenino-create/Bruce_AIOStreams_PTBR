@@ -198,5 +198,32 @@ assert.ok(!unknownType.includes('HTTP') && !unknownType.includes('P2P') && !unkn
 assert.ok(!/undefined|null|NaN|unknown_(string|number)_modifier/i.test(unknownType), `Unknown stream type leaked a placeholder: ${unknownType}`);
 console.log('PASS  unknown stream type does not invent a label');
 
-console.log('Formatter stability suite: 21 scenarios passed.');
+const movieMetadata = await render({
+  filename: 'Movie.File.mkv',
+  metadata: { type: 'movie', title: 'Movie Title', episodeTitle: 'Must Not Appear', absoluteEpisode: 4 },
+  formattedSeasons: 'S01',
+  formattedEpisodes: 'E04',
+  seasonPack: true
+});
+assert.ok(movieMetadata.includes('🎬 Movie Title'), `Movie title was not rendered: ${movieMetadata}`);
+assert.ok(!movieMetadata.includes('🗃️') && !movieMetadata.includes('Must Not Appear'), `Movie received series-only metadata: ${movieMetadata}`);
+assert.ok(movieMetadata.indexOf('🎬 Movie Title') < movieMetadata.indexOf('📃Movie.File.mkv'), `Movie title must appear above filename: ${movieMetadata}`);
+console.log('PASS  movie metadata never renders season or episode rows');
+
+const seriesMetadata = await render({
+  filename: 'Series.File.mkv',
+  metadata: { type: 'series', title: 'Series Title', episodeTitle: 'Episode Title', absoluteEpisode: 4 },
+  formattedEpisodes: 'S01E04'
+});
+assert.ok(seriesMetadata.includes('🎬 Series Title'), `Series title was not rendered: ${seriesMetadata}`);
+assert.ok(seriesMetadata.includes('📺 Episode Title'), `Series episode title was not rendered: ${seriesMetadata}`);
+assert.ok(seriesMetadata.indexOf('🎬 Series Title') < seriesMetadata.indexOf('📺 Episode Title'), `Series title must appear above episode title: ${seriesMetadata}`);
+assert.ok(seriesMetadata.indexOf('📺 Episode Title') < seriesMetadata.indexOf('📃Series.File.mkv'), `Episode title must appear above filename: ${seriesMetadata}`);
+console.log('PASS  series title and episode title ordering');
+
+const adjacentFilename = await render({ filename: 'Adjacent.File.mkv' });
+assert.ok(adjacentFilename.includes('📃Adjacent.File.mkv'), `File icon must be directly adjacent to filename: ${adjacentFilename}`);
+console.log('PASS  filename icon has no separating space');
+
+console.log('Formatter stability suite: 24 scenarios passed.');
 console.log('Engine: official AIOStreams v2.39.3; this test requires the pinned local engine checkout.');
