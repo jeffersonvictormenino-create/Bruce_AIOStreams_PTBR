@@ -31,6 +31,18 @@ async function render(overrides: Record<string, any> = {}) {
   return clean(`${rendered.name}\n${rendered.description}`);
 }
 
+async function renderWithContext(contextOverrides: Record<string, any>, streamOverrides: Record<string, any> = {}) {
+  const engine = new CustomFormatter(formatterConfig.name, formatterConfig.description, {
+    userData: { preferredLanguages: ['Portuguese'], requiredLanguages: [], includedLanguages: [] },
+    queryType: 'movie',
+    isAnime: false,
+    maxSeScore: 100,
+    ...contextOverrides
+  } as any);
+  const rendered = await engine.format({ ...baseStream, ...streamOverrides } as any);
+  return clean(`${rendered.name}\\n${rendered.description}`);
+}
+
 function count(text: string, value: string) {
   return text.split(value).length - 1;
 }
@@ -198,23 +210,19 @@ assert.ok(!unknownType.includes('HTTP') && !unknownType.includes('P2P') && !unkn
 assert.ok(!/undefined|null|NaN|unknown_(string|number)_modifier/i.test(unknownType), `Unknown stream type leaked a placeholder: ${unknownType}`);
 console.log('PASS  unknown stream type does not invent a label');
 
-const movieMetadata = await render({
-  filename: 'Movie.File.mkv',
-  metadata: { type: 'movie', title: 'Movie Title', episodeTitle: 'Must Not Appear', absoluteEpisode: 4 },
-  formattedSeasons: 'S01',
-  formattedEpisodes: 'E04',
-  seasonPack: true
-});
+const movieMetadata = await renderWithContext(
+  { type: 'movie', title: 'Movie Title', episodeTitles: ['Must Not Appear'], absoluteEpisode: 4 },
+  { filename: 'Movie.File.mkv', parsedFile: { seasons: [1], episodes: [4], seasonPack: true } }
+);
 assert.ok(movieMetadata.includes('🎬 Movie Title'), `Movie title was not rendered: ${movieMetadata}`);
 assert.ok(!movieMetadata.includes('🗃️') && !movieMetadata.includes('Must Not Appear'), `Movie received series-only metadata: ${movieMetadata}`);
 assert.ok(movieMetadata.indexOf('🎬 Movie Title') < movieMetadata.indexOf('📃Movie.File.mkv'), `Movie title must appear above filename: ${movieMetadata}`);
 console.log('PASS  movie metadata never renders season or episode rows');
 
-const seriesMetadata = await render({
-  filename: 'Series.File.mkv',
-  metadata: { type: 'series', title: 'Series Title', episodeTitle: 'Episode Title', absoluteEpisode: 4 },
-  formattedEpisodes: 'S01E04'
-});
+const seriesMetadata = await renderWithContext(
+  { type: 'series', title: 'Series Title', episodeTitles: ['Episode Title'], absoluteEpisode: 4 },
+  { filename: 'Series.File.mkv', parsedFile: { seasons: [1], episodes: [4] } }
+);
 assert.ok(seriesMetadata.includes('🎬 Series Title'), `Series title was not rendered: ${seriesMetadata}`);
 assert.ok(seriesMetadata.includes('📺 Episode Title'), `Series episode title was not rendered: ${seriesMetadata}`);
 assert.ok(seriesMetadata.indexOf('🎬 Series Title') < seriesMetadata.indexOf('📺 Episode Title'), `Series title must appear above episode title: ${seriesMetadata}`);
