@@ -74,6 +74,9 @@ assert.ok(incompleteTrack.includes('2.0'), `Fallback channels were lost when a p
 assert.ok(!/undefined|null|NaN|unknown_(string|number)_modifier/i.test(incompleteTrack), `Incomplete track leaked a placeholder: ${incompleteTrack}`);
 console.log('PASS  incomplete audio track with valid summary fallback');
 
+const diagnosticFormatter = new CustomFormatter('{service.id}|{service.name}|{service.shortName}|{service.cached}', '', { userData: { preferredLanguages: ['Portuguese'], requiredLanguages: [], includedLanguages: [] }, queryType: 'movie', isAnime: false, maxSeScore: 100 } as any);
+const diagnosticResult = await diagnosticFormatter.format({ ...baseStream, service: { id: 'realdebrid', name: 'Real-Debrid', shortName: 'RD', cached: true } } as any);
+console.log('SERVICE DIAGNOSTIC:', diagnosticResult.name);
 const cachedDebrid = await render({ service: { id: 'realdebrid', name: 'Real-Debrid', shortName: 'RD', cached: true } });
 assert.ok(cachedDebrid.includes('⚡'), `Cached debrid status was not rendered: ${cachedDebrid}`);
 assert.ok(/⚡\s+Real-Debrid/.test(cachedDebrid), `Full Debrid service name was not rendered beside cache status: ${cachedDebrid}`);
