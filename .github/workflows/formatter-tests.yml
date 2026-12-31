@@ -1,0 +1,53 @@
+name: Formatter regression tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formatter-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  formatter-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out Bruce Formatter
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.28.13
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: node_modules/.cache/aiostreams-v2.39.3/pnpm-lock.yaml
+
+      - name: Check out pinned official AIOStreams runtime
+        run: node scripts/setup-test-engine.mjs
+
+      - name: Install official core runtime dependencies
+        run: pnpm --dir node_modules/.cache/aiostreams-v2.39.3 install --filter @aiostreams/core... --frozen-lockfile
+
+      - name: Run Formatter stability regressions
+        run: npx --yes tsx tests/formatter-stability.test.ts
+
+      - name: Run subtitle regressions
+        run: npx --yes tsx tests/subtitle-regression.test.ts
+
+      - name: Run audio filter parity regressions
+        run: npx --yes tsx tests/audio-filter-order.test.ts
+
+      - name: Run performance smoke benchmark
+        run: npx --yes tsx tests/formatter-performance.bench.ts
