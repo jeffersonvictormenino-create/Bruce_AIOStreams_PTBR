@@ -57,6 +57,9 @@ assert.equal(count(duplicateAudio, 'EAC3'), 1, `Duplicate audio codec/tag was re
 assert.equal(count(duplicateAudio, '5.1'), 1, `Duplicate audio channels were rendered more than once: ${duplicateAudio}`);
 assert.ok(!duplicateAudio.includes('AAC'), `Fallback audio metadata overrode available probed tracks: ${duplicateAudio}`);
 console.log('PASS  duplicate audio tracks and conflicting fallback metadata');
+assert.ok(formatterConfig.description.includes('🇧🇷 Português'), 'Portuguese audio label must retain the Brazilian flag');
+assert.ok(!formatterConfig.description.includes('🗣️'), 'Audio language label must not include the speaking emoji');
+console.log('PASS  audio language uses only the Brazilian flag');
 
 const incompleteTrack = await render({
   parsedFile: {
