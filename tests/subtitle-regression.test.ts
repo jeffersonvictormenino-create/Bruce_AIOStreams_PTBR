@@ -43,9 +43,9 @@ for (const fixture of fixtureSet.cases) {
 
   const rendered = await engine.format(stream);
   const description = clean(rendered.description);
-  const portugueseLines = description.split('\n').filter(line => line.includes('🗨️ Português'));
+  const portugueseLines = description.split('\n').filter(line => line.includes('🇧🇷 Português'));
   const hasPortuguese = portugueseLines.length > 0;
-  const hasForced = portugueseLines.some(line => line.includes('⚡ Forçadas'));
+  const hasForced = portugueseLines.some(line => line.includes('📌 Forçada'));
 
   assert.equal(hasPortuguese, fixture.expect.portuguese, `${fixture.id}: Portuguese subtitle expectation failed. Output: ${description}`);
   assert.equal(hasForced, fixture.expect.forced, `${fixture.id}: forced subtitle expectation failed. Output: ${description}`);
