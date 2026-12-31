@@ -17,7 +17,7 @@ npx --yes tsx tests/formatter-performance.bench.ts
 
 The repository GitHub Actions workflow runs the same suites for pull requests and pushes to `main`, using Node.js 24 and the pinned official AIOStreams runtime. The performance benchmark is a smoke/diagnostic step, not a timing gate.
 
-The official runtime is checked out at tag `v2.39.3` under `node_modules/.cache/`; the test script verifies that exact tag and refuses to use a modified cached checkout. The Bruce Formatter itself is read from `Bruce_AIOStreams_PTBR.json`.
+The official runtime is checked out at tag `v2.39.3` under `node_modules/.cache/`; the test script verifies both the exact tag and pinned commit SHA (`8b3ca2afeda1c77427ee762bcd2ac1df572a006d`), and refuses to use a modified or mismatched cached checkout. The Bruce Formatter itself is read from `Bruce_AIOStreams_PTBR.json`.
 
 ## Performance benchmark
 
