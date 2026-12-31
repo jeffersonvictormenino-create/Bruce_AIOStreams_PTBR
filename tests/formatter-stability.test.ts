@@ -225,5 +225,37 @@ const adjacentFilename = await render({ filename: 'Adjacent.File.mkv' });
 assert.ok(adjacentFilename.includes('📃Adjacent.File.mkv'), `File icon must be directly adjacent to filename: ${adjacentFilename}`);
 console.log('PASS  filename icon has no separating space');
 
-console.log('Formatter stability suite: 24 scenarios passed.');
+const portugueseAudio = await render({
+  parsedFile: {
+    mediaInfoQuality: 'probe',
+    audioTracks: [{ lang: 'Portuguese', commentary: false, visualImpaired: false }]
+  }
+});
+assert.ok(portugueseAudio.includes('🇧🇷 Português'), `Portuguese-only audio label was not rendered: ${portugueseAudio}`);
+assert.ok(!portugueseAudio.includes('Dual') && !portugueseAudio.includes('🗣️'), `Portuguese-only audio was mislabeled: ${portugueseAudio}`);
+console.log('PASS  Portuguese-only audio language label');
+
+const dualAudio = await render({
+  parsedFile: {
+    mediaInfoQuality: 'probe',
+    audioTracks: [
+      { lang: 'Portuguese', commentary: false, visualImpaired: false },
+      { lang: 'English', commentary: false, visualImpaired: false }
+    ]
+  }
+});
+assert.ok(dualAudio.includes('🇧🇷 Português 🔀 Dual'), `Portuguese + English audio was not labeled Dual: ${dualAudio}`);
+assert.equal(count(dualAudio, 'Dual'), 1, `Dual audio label was duplicated: ${dualAudio}`);
+console.log('PASS  Portuguese + English audio is labeled Dual');
+
+const englishOnlyAudio = await render({
+  parsedFile: {
+    mediaInfoQuality: 'probe',
+    audioTracks: [{ lang: 'English', commentary: false, visualImpaired: false }]
+  }
+});
+assert.ok(!englishOnlyAudio.includes('🇧🇷 Português') && !englishOnlyAudio.includes('Dual'), `English-only audio received a Portuguese/Dual label: ${englishOnlyAudio}`);
+console.log('PASS  English-only audio does not receive a Portuguese label');
+
+console.log('Formatter stability suite: 27 scenarios passed.');
 console.log('Engine: official AIOStreams v2.39.3; this test requires the pinned local engine checkout.');
