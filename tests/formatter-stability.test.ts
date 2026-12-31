@@ -71,6 +71,25 @@ assert.ok(incompleteTrack.includes('2.0'), `Fallback channels were lost when a p
 assert.ok(!/undefined|null|NaN|unknown_(string|number)_modifier/i.test(incompleteTrack), `Incomplete track leaked a placeholder: ${incompleteTrack}`);
 console.log('PASS  incomplete audio track with valid summary fallback');
 
+const cachedDebrid = await render({ service: { id: 'realdebrid', shortName: 'RD', cached: true } });
+assert.ok(cachedDebrid.includes('⚡'), `Cached debrid status was not rendered: ${cachedDebrid}`);
+assert.ok(cachedDebrid.includes('🧲 RD'), `Debrid service short name was not rendered: ${cachedDebrid}`);
+console.log('PASS  cached debrid status and service short name');
+
+const uncachedDebrid = await render({ service: { id: 'realdebrid', shortName: 'RD', cached: false } });
+assert.ok(uncachedDebrid.includes('⏳'), `Uncached debrid status was not rendered: ${uncachedDebrid}`);
+console.log('PASS  uncached debrid status');
+
+const torbox = await render({ service: { id: 'torbox', shortName: 'TorBox', cached: true } });
+assert.equal(count(torbox, 'TB+'), 1, `TorBox marker was duplicated: ${torbox}`);
+assert.ok(!torbox.includes('🧲 TorBox'), `TorBox was rendered with a duplicate generic service label: ${torbox}`);
+console.log('PASS  TorBox keeps its single TB+ label');
+
+const http = await render({ type: 'http', service: { id: 'none', cached: false } });
+assert.ok(http.includes('HTTP'), `HTTP stream type was not rendered: ${http}`);
+assert.ok(!http.includes('Web'), `Legacy Web label remains in HTTP output: ${http}`);
+console.log('PASS  HTTP keeps the approved HTTP label');
+
 const visibleGroup = await render({
   releaseGroup: 'BRUCE_GROUP_TEST',
   parsedFile: { releaseGroup: 'BRUCE_GROUP_TEST' }
@@ -78,5 +97,5 @@ const visibleGroup = await render({
 assert.ok(visibleGroup.includes('Grupo: BRUCE_GROUP_TEST'), `Release group row was not rendered: ${visibleGroup}`);
 console.log('PASS  release-group row is restored');
 
-console.log('Formatter stability suite: 4 scenarios passed.');
+console.log('Formatter stability suite: 8 scenarios passed.');
 console.log('Engine: official AIOStreams v2.39.3; this test requires the pinned local engine checkout.');
