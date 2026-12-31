@@ -97,5 +97,49 @@ const visibleGroup = await render({
 assert.ok(visibleGroup.includes('Grupo: BRUCE_GROUP_TEST'), `Release group row was not rendered: ${visibleGroup}`);
 console.log('PASS  release-group row is restored');
 
-console.log('Formatter stability suite: 8 scenarios passed.');
+
+const emptyAudioTracks = await render({
+  parsedFile: {
+    mediaInfoQuality: 'probe',
+    audioTracks: [],
+    audioTags: ['AAC'],
+    audioChannels: ['2.0']
+  }
+});
+assert.ok(emptyAudioTracks.includes('AAC'), `Summary codec was lost with an empty track list: ${emptyAudioTracks}`);
+assert.ok(emptyAudioTracks.includes('2.0'), `Summary channels were lost with an empty track list: ${emptyAudioTracks}`);
+console.log('PASS  empty audio track list with valid summary fallback');
+
+const httpWithoutService = await render({ type: 'http', service: undefined });
+assert.ok(httpWithoutService.includes('HTTP'), `HTTP label disappeared when service metadata was absent: ${httpWithoutService}`);
+assert.ok(!/undefined|null|NaN|unknown_(string|number)_modifier/i.test(httpWithoutService), `Missing service leaked a placeholder: ${httpWithoutService}`);
+console.log('PASS  HTTP stream without service metadata');
+
+const nullFilename = await render({ filename: null });
+assert.ok(!nullFilename.includes('📃'), 'A null filename must not produce a filename row');
+assert.ok(!/undefined|null|NaN|unknown_(string|number)_modifier/i.test(nullFilename), `Null filename leaked a placeholder: ${nullFilename}`);
+console.log('PASS  null filename is omitted cleanly');
+
+const zeroSize = await render({ size: 0 });
+assert.ok(!zeroSize.includes('🗄️'), 'A zero-byte size must not produce a storage row');
+console.log('PASS  zero-byte size is omitted');
+
+const usenet = await render({
+  type: 'usenet',
+  service: { id: 'provider', shortName: 'NZB', cached: true }
+});
+assert.ok(usenet.includes('⚡'), `Cached Usenet status was not rendered: ${usenet}`);
+assert.ok(usenet.includes('Usenet'), `Usenet type label was not rendered: ${usenet}`);
+console.log('PASS  cached Usenet stream label');
+
+const unknownType = await render({
+  type: 'unknown',
+  service: undefined,
+  resolution: '999p'
+});
+assert.ok(!unknownType.includes('HTTP') && !unknownType.includes('P2P') && !unknownType.includes('Usenet'), `Unknown stream type received a false type label: ${unknownType}`);
+assert.ok(!/undefined|null|NaN|unknown_(string|number)_modifier/i.test(unknownType), `Unknown stream type leaked a placeholder: ${unknownType}`);
+console.log('PASS  unknown stream type does not invent a label');
+
+console.log('Formatter stability suite: 14 scenarios passed.');
 console.log('Engine: official AIOStreams v2.39.3; this test requires the pinned local engine checkout.');
