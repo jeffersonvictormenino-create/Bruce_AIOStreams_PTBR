@@ -71,6 +71,40 @@ assert.ok(incompleteTrack.includes('2.0'), `Fallback channels were lost when a p
 assert.ok(!/undefined|null|NaN|unknown_(string|number)_modifier/i.test(incompleteTrack), `Incomplete track leaked a placeholder: ${incompleteTrack}`);
 console.log('PASS  incomplete audio track with valid summary fallback');
 
+const cachedDebrid = await render({ service: { id: 'realdebrid', shortName: 'RD', cached: true } });
+assert.ok(cachedDebrid.includes('⚡'), `Cached debrid status was not rendered: ${cachedDebrid}`);
+assert.ok(cachedDebrid.includes('🧲 RD'), `Debrid service short name was not rendered: ${cachedDebrid}`);
+console.log('PASS  cached debrid status and service short name');
+
+const uncachedDebrid = await render({ service: { id: 'realdebrid', shortName: 'RD', cached: false } });
+assert.ok(uncachedDebrid.includes('⏳'), `Uncached debrid status was not rendered: ${uncachedDebrid}`);
+console.log('PASS  uncached debrid status');
+
+const debridWithoutCacheMetadata = await render({
+  service: { id: 'realdebrid', shortName: 'RD' }
+});
+assert.ok(debridWithoutCacheMetadata.includes('🧲 RD'), `Debrid service label disappeared without cache metadata: ${debridWithoutCacheMetadata}`);
+assert.ok(!debridWithoutCacheMetadata.includes('⚡') && !debridWithoutCacheMetadata.includes('⏳'), `Missing cache metadata was incorrectly presented as cached/uncached: ${debridWithoutCacheMetadata}`);
+console.log('PASS  missing Debrid cache metadata does not invent a cache state');
+
+const usenetWithoutCacheMetadata = await render({
+  type: 'usenet',
+  service: { id: 'provider', shortName: 'NZB' }
+});
+assert.ok(usenetWithoutCacheMetadata.includes('Usenet'), `Usenet label disappeared without cache metadata: ${usenetWithoutCacheMetadata}`);
+assert.ok(!usenetWithoutCacheMetadata.includes('⚡') && !usenetWithoutCacheMetadata.includes('⏳'), `Missing Usenet cache metadata was incorrectly presented as cached/uncached: ${usenetWithoutCacheMetadata}`);
+console.log('PASS  missing Usenet cache metadata does not invent a cache state');
+
+const torbox = await render({ service: { id: 'torbox', shortName: 'TorBox', cached: true } });
+assert.equal(count(torbox, 'TB+'), 1, `TorBox marker was duplicated: ${torbox}`);
+assert.ok(!torbox.includes('🧲 TorBox'), `TorBox was rendered with a duplicate generic service label: ${torbox}`);
+console.log('PASS  TorBox keeps its single TB+ label');
+
+const http = await render({ type: 'http', service: { id: 'none', cached: false } });
+assert.ok(http.includes('HTTP'), `HTTP stream type was not rendered: ${http}`);
+assert.ok(!http.includes('Web'), `Legacy Web label remains in HTTP output: ${http}`);
+console.log('PASS  HTTP keeps the approved HTTP label');
+
 const visibleGroup = await render({
   releaseGroup: 'BRUCE_GROUP_TEST',
   parsedFile: { releaseGroup: 'BRUCE_GROUP_TEST' }
@@ -78,5 +112,74 @@ const visibleGroup = await render({
 assert.ok(visibleGroup.includes('Grupo: BRUCE_GROUP_TEST'), `Release group row was not rendered: ${visibleGroup}`);
 console.log('PASS  release-group row is restored');
 
-console.log('Formatter stability suite: 4 scenarios passed.');
+
+const emptyAudioTracks = await render({
+  parsedFile: {
+    mediaInfoQuality: 'probe',
+    audioTracks: [],
+    audioTags: ['AAC'],
+    audioChannels: ['2.0']
+  }
+});
+assert.ok(emptyAudioTracks.includes('AAC'), `Summary codec was lost with an empty track list: ${emptyAudioTracks}`);
+assert.ok(emptyAudioTracks.includes('2.0'), `Summary channels were lost with an empty track list: ${emptyAudioTracks}`);
+console.log('PASS  empty audio track list with valid summary fallback');
+
+const httpWithoutService = await render({ type: 'http', service: undefined });
+assert.ok(httpWithoutService.includes('HTTP'), `HTTP label disappeared when service metadata was absent: ${httpWithoutService}`);
+assert.ok(!/undefined|null|NaN|unknown_(string|number)_modifier/i.test(httpWithoutService), `Missing service leaked a placeholder: ${httpWithoutService}`);
+console.log('PASS  HTTP stream without service metadata');
+
+const nullFilename = await render({ filename: null });
+assert.ok(!nullFilename.includes('📃'), 'A null filename must not produce a filename row');
+assert.ok(!/undefined|null|NaN|unknown_(string|number)_modifier/i.test(nullFilename), `Null filename leaked a placeholder: ${nullFilename}`);
+console.log('PASS  null filename is omitted cleanly');
+
+const zeroSize = await render({ size: 0 });
+assert.ok(!zeroSize.includes('🗄️'), 'A zero-byte size must not produce a storage row');
+console.log('PASS  zero-byte size is omitted');
+
+const usenet = await render({
+  type: 'usenet',
+  service: { id: 'provider', shortName: 'NZB', cached: true }
+});
+assert.ok(usenet.includes('⚡'), `Cached Usenet status was not rendered: ${usenet}`);
+assert.ok(usenet.includes('Usenet'), `Usenet type label was not rendered: ${usenet}`);
+console.log('PASS  cached Usenet stream label');
+
+const debridWithoutService = await render({ service: undefined });
+assert.ok(!debridWithoutService.includes('⚡') && !debridWithoutService.includes('⏳'), `A stream without service metadata received a cache state: ${debridWithoutService}`);
+assert.ok(!debridWithoutService.includes('🧲'), `A stream without service metadata received an empty service label: ${debridWithoutService}`);
+console.log('PASS  Debrid without service metadata stays neutral');
+
+const debridWithoutShortName = await render({
+  // Use an unknown provider ID: the official runtime derives RD for known Real-Debrid IDs.
+  service: { id: 'unknown-provider', cached: true }
+});
+assert.ok(debridWithoutShortName.includes('⚡'), `Known cache state disappeared without a short name: ${debridWithoutShortName}`);
+assert.ok(!debridWithoutShortName.includes('🧲'), `Missing short name produced an empty service label: ${debridWithoutShortName}`);
+console.log('PASS  missing service short name is omitted');
+
+const p2p = await render({ type: 'p2p', service: undefined });
+assert.ok(p2p.includes('P2P'), `P2P type label was not rendered: ${p2p}`);
+console.log('PASS  P2P stream label');
+
+const youtube = await render({ type: 'youtube', service: undefined });
+assert.ok(youtube.includes('YT'), `YouTube type label was not rendered: ${youtube}`);
+console.log('PASS  YouTube stream label');
+
+const live = await render({ type: 'live', service: undefined });
+assert.ok(live.includes('Ao Vivo'), `Live stream label was not rendered: ${live}`);
+console.log('PASS  live stream label');
+
+const unknownType = await render({
+  type: 'unknown',
+  service: undefined,
+  resolution: '999p'
+});
+assert.ok(!unknownType.includes('HTTP') && !unknownType.includes('P2P') && !unknownType.includes('Usenet'), `Unknown stream type received a false type label: ${unknownType}`);
+assert.ok(!/undefined|null|NaN|unknown_(string|number)_modifier/i.test(unknownType), `Unknown stream type leaked a placeholder: ${unknownType}`);
+console.log('PASS  unknown stream type does not invent a label');
+
+console.log('Formatter stability suite: 21 scenarios passed.');
 console.log('Engine: official AIOStreams v2.39.3; this test requires the pinned local engine checkout.');
