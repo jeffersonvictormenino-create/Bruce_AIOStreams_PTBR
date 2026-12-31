@@ -4,14 +4,18 @@ This test suite validates the Bruce JSON with the **official AIOStreams Custom F
 
 ## Run
 
-Requirements: Node.js 24 or newer, Git, and network access for the one-time official-engine checkout.
+Requirements: Node.js 24 or newer, pnpm 11 or newer, Git, and network access for the one-time official-engine checkout.
 
 ```sh
 node scripts/setup-test-engine.mjs
+pnpm --dir node_modules/.cache/aiostreams-v2.39.3 install --filter @aiostreams/core... --frozen-lockfile
+npx --yes tsx tests/formatter-stability.test.ts
 npx --yes tsx tests/subtitle-regression.test.ts
 npx --yes tsx tests/formatter-stability.test.ts
 npx --yes tsx tests/formatter-performance.bench.ts
 ```
+
+The repository GitHub Actions workflow runs the same suites for pull requests and pushes to `main`, using Node.js 24 and the pinned official AIOStreams runtime. The performance benchmark is a smoke/diagnostic step, not a timing gate.
 
 The official runtime is checked out at tag `v2.39.3` under `node_modules/.cache/`; the test script verifies that exact tag and refuses to use a modified cached checkout. The Bruce Formatter itself is read from `Bruce_AIOStreams_PTBR.json`.
 
