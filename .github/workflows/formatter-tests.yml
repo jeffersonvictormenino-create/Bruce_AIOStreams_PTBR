@@ -31,8 +31,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
-          cache-dependency-path: node_modules/.cache/aiostreams-v2.39.3/pnpm-lock.yaml
 
       - name: Check out pinned official AIOStreams runtime
         run: node scripts/setup-test-engine.mjs
