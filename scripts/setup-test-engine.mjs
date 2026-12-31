@@ -8,6 +8,7 @@ const cacheRoot = path.join(root, 'node_modules', '.cache');
 const engineDir = path.join(cacheRoot, 'aiostreams-v2.39.3');
 const tag = 'v2.39.3';
 const expectedCommit = '8b3ca2afeda1c77427ee762bcd2ac1df572a006d';
+const expectedCommit = '8b3ca2afeda1c77427ee762bcd2ac1df572a006d';
 
 function git(args, cwd = root) {
   const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
@@ -25,6 +26,10 @@ if (!fs.existsSync(engineDir)) {
 const actualTag = git(['describe', '--tags', '--exact-match'], engineDir);
 if (actualTag !== tag) {
   throw new Error(`Test engine mismatch: expected ${tag}, found ${actualTag}. The cached engine was left untouched.`);
+}
+const actualCommit = git(['rev-parse', 'HEAD'], engineDir);
+if (actualCommit !== expectedCommit) {
+  throw new Error(`Test engine commit mismatch: expected ${expectedCommit}, found ${actualCommit}. The cached engine was left untouched.`);
 }
 const actualCommit = git(['rev-parse', 'HEAD'], engineDir);
 if (actualCommit !== expectedCommit) {
