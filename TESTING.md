@@ -11,7 +11,7 @@ node scripts/setup-test-engine.mjs
 pnpm --dir node_modules/.cache/aiostreams-v2.39.3 install --filter @aiostreams/core... --frozen-lockfile
 npx --yes tsx tests/formatter-stability.test.ts
 npx --yes tsx tests/subtitle-regression.test.ts
-npx --yes tsx tests/formatter-stability.test.ts
+npx --yes tsx tests/audio-filter-order.test.ts
 npx --yes tsx tests/formatter-performance.bench.ts
 ```
 
