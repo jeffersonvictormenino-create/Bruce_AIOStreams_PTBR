@@ -101,13 +101,15 @@ assert.ok(!usenetWithoutCacheMetadata.includes('⚡') && !usenetWithoutCacheMeta
 console.log('PASS  missing Usenet cache metadata does not invent a cache state');
 
 const torboxCached = await render({ service: { id: 'torbox', name: 'TorBox', shortName: 'TB+', cached: true } });
-assert.ok(torboxCached.includes('⚡'), `Cached TorBox status was not rendered: ${torboxCached}`);
-assert.ok(!torboxCached.includes('TB+') && !torboxCached.includes('☁️'), `Legacy TorBox marker remains: ${torboxCached}`);
+assert.ok(torboxCached.includes('⚡ TB+'), `Cached TorBox marker was not rendered: ${torboxCached}`);
+assert.ok(!torboxCached.includes('☁️'), `Legacy TorBox cloud marker remains: ${torboxCached}`);
+assert.equal(count(torboxCached, 'TB+'), 1, `TorBox label was duplicated: ${torboxCached}`);
 assert.equal(count(torboxCached, '⚡'), 1, `TorBox cache status was duplicated: ${torboxCached}`);
 assert.ok(!torboxCached.includes('🧲 TorBox'), `TorBox was rendered with a duplicate generic service label: ${torboxCached}`);
 const torboxUncached = await render({ service: { id: 'torbox', name: 'TorBox', shortName: 'TB+', cached: false } });
-assert.ok(torboxUncached.includes('⏳'), `Uncached TorBox status was not rendered: ${torboxUncached}`);
-assert.ok(!torboxUncached.includes('TB+') && !torboxUncached.includes('☁️'), `Legacy TorBox marker remains: ${torboxUncached}`);
+assert.ok(torboxUncached.includes('⏳ TB+'), `Uncached TorBox marker was not rendered: ${torboxUncached}`);
+assert.ok(!torboxUncached.includes('☁️'), `Legacy TorBox cloud marker remains: ${torboxUncached}`);
+assert.equal(count(torboxUncached, 'TB+'), 1, `TorBox label was duplicated: ${torboxUncached}`);
 assert.equal(count(torboxUncached, '⏳'), 1, `TorBox uncached status was duplicated: ${torboxUncached}`);
 console.log('PASS  TorBox cache state replaces the legacy cloud/TB+ marker');
 
