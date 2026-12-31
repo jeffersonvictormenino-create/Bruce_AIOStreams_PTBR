@@ -31,6 +31,18 @@ async function render(overrides: Record<string, any> = {}) {
   return clean(`${rendered.name}\n${rendered.description}`);
 }
 
+async function renderWithContext(contextOverrides: Record<string, any>, streamOverrides: Record<string, any> = {}) {
+  const engine = new CustomFormatter(formatterConfig.name, formatterConfig.description, {
+    userData: { preferredLanguages: ['Portuguese'], requiredLanguages: [], includedLanguages: [] },
+    queryType: 'movie',
+    isAnime: false,
+    maxSeScore: 100,
+    ...contextOverrides
+  } as any);
+  const rendered = await engine.format({ ...baseStream, ...streamOverrides } as any);
+  return clean(`${rendered.name}\\n${rendered.description}`);
+}
+
 function count(text: string, value: string) {
   return text.split(value).length - 1;
 }
@@ -101,14 +113,20 @@ assert.ok(!usenetWithoutCacheMetadata.includes('⚡') && !usenetWithoutCacheMeta
 console.log('PASS  missing Usenet cache metadata does not invent a cache state');
 
 const torboxCached = await render({ service: { id: 'torbox', name: 'TorBox', shortName: 'TB+', cached: true } });
-assert.ok(torboxCached.includes('⚡'), `Cached TorBox status was not rendered: ${torboxCached}`);
-assert.ok(!torboxCached.includes('TB+') && !torboxCached.includes('☁️'), `Legacy TorBox marker remains: ${torboxCached}`);
+assert.ok(torboxCached.includes('⚡ TB+'), `Cached TorBox marker was not rendered: ${torboxCached}`);
+assert.ok(!torboxCached.includes('☁️'), `Legacy TorBox cloud marker remains: ${torboxCached}`);
+assert.equal(count(torboxCached, 'TB+'), 1, `TorBox label was duplicated: ${torboxCached}`);
 assert.equal(count(torboxCached, '⚡'), 1, `TorBox cache status was duplicated: ${torboxCached}`);
 assert.ok(!torboxCached.includes('🧲 TorBox'), `TorBox was rendered with a duplicate generic service label: ${torboxCached}`);
 const torboxUncached = await render({ service: { id: 'torbox', name: 'TorBox', shortName: 'TB+', cached: false } });
-assert.ok(torboxUncached.includes('⏳'), `Uncached TorBox status was not rendered: ${torboxUncached}`);
-assert.ok(!torboxUncached.includes('TB+') && !torboxUncached.includes('☁️'), `Legacy TorBox marker remains: ${torboxUncached}`);
+assert.ok(torboxUncached.includes('⏳ TB+'), `Uncached TorBox marker was not rendered: ${torboxUncached}`);
+assert.ok(!torboxUncached.includes('☁️'), `Legacy TorBox cloud marker remains: ${torboxUncached}`);
+assert.equal(count(torboxUncached, 'TB+'), 1, `TorBox label was duplicated: ${torboxUncached}`);
 assert.equal(count(torboxUncached, '⏳'), 1, `TorBox uncached status was duplicated: ${torboxUncached}`);
+const torboxUnknownCache = await render({ service: { id: 'torbox', name: 'TorBox', shortName: 'TB+', cached: null } });
+assert.ok(torboxUnknownCache.includes('TB+'), `TorBox label disappeared with unknown cache state: ${torboxUnknownCache}`);
+assert.ok(!torboxUnknownCache.includes('⚡') && !torboxUnknownCache.includes('⏳'), `Unknown TorBox cache state was presented as known: ${torboxUnknownCache}`);
+assert.equal(count(torboxUnknownCache, 'TB+'), 1, `TorBox label was duplicated with unknown cache state: ${torboxUnknownCache}`);
 console.log('PASS  TorBox cache state replaces the legacy cloud/TB+ marker');
 
 const http = await render({ type: 'http', service: { id: 'none', cached: false } });
@@ -192,5 +210,60 @@ assert.ok(!unknownType.includes('HTTP') && !unknownType.includes('P2P') && !unkn
 assert.ok(!/undefined|null|NaN|unknown_(string|number)_modifier/i.test(unknownType), `Unknown stream type leaked a placeholder: ${unknownType}`);
 console.log('PASS  unknown stream type does not invent a label');
 
-console.log('Formatter stability suite: 21 scenarios passed.');
+const movieMetadata = await renderWithContext(
+  { type: 'movie', title: 'Movie Title', episodeTitles: ['Must Not Appear'], absoluteEpisode: 4 },
+  { filename: 'Movie.File.mkv', parsedFile: { seasons: [1], episodes: [4], seasonPack: true } }
+);
+assert.ok(movieMetadata.includes('🎬 Movie Title'), `Movie title was not rendered: ${movieMetadata}`);
+assert.ok(!movieMetadata.includes('🗃️') && !movieMetadata.includes('Must Not Appear'), `Movie received series-only metadata: ${movieMetadata}`);
+assert.ok(movieMetadata.indexOf('🎬 Movie Title') < movieMetadata.indexOf('📃Movie.File.mkv'), `Movie title must appear above filename: ${movieMetadata}`);
+console.log('PASS  movie metadata never renders season or episode rows');
+
+const seriesMetadata = await renderWithContext(
+  { type: 'series', title: 'Series Title', episodeTitles: ['Episode Title'], absoluteEpisode: 4 },
+  { filename: 'Series.File.mkv', parsedFile: { seasons: [1], episodes: [4] } }
+);
+assert.ok(seriesMetadata.includes('🎬 Series Title'), `Series title was not rendered: ${seriesMetadata}`);
+assert.ok(seriesMetadata.includes('📺 Episode Title'), `Series episode title was not rendered: ${seriesMetadata}`);
+assert.ok(seriesMetadata.indexOf('🎬 Series Title') < seriesMetadata.indexOf('📺 Episode Title'), `Series title must appear above episode title: ${seriesMetadata}`);
+assert.ok(seriesMetadata.indexOf('📺 Episode Title') < seriesMetadata.indexOf('📃Series.File.mkv'), `Episode title must appear above filename: ${seriesMetadata}`);
+console.log('PASS  series title and episode title ordering');
+
+const adjacentFilename = await render({ filename: 'Adjacent.File.mkv' });
+assert.ok(adjacentFilename.includes('📃Adjacent.File.mkv'), `File icon must be directly adjacent to filename: ${adjacentFilename}`);
+console.log('PASS  filename icon has no separating space');
+
+const portugueseAudio = await render({
+  parsedFile: {
+    mediaInfoQuality: 'probe',
+    audioTracks: [{ lang: 'Portuguese', commentary: false, visualImpaired: false }]
+  }
+});
+assert.ok(portugueseAudio.includes('🇧🇷 Português'), `Portuguese-only audio label was not rendered: ${portugueseAudio}`);
+assert.ok(!portugueseAudio.includes('Dual') && !portugueseAudio.includes('🗣️'), `Portuguese-only audio was mislabeled: ${portugueseAudio}`);
+console.log('PASS  Portuguese-only audio language label');
+
+const dualAudio = await render({
+  parsedFile: {
+    mediaInfoQuality: 'probe',
+    audioTracks: [
+      { lang: 'Portuguese', commentary: false, visualImpaired: false },
+      { lang: 'English', commentary: false, visualImpaired: false }
+    ]
+  }
+});
+assert.ok(dualAudio.includes('🇧🇷 Português 🔀 Dual'), `Portuguese + English audio was not labeled Dual: ${dualAudio}`);
+assert.equal(count(dualAudio, 'Dual'), 1, `Dual audio label was duplicated: ${dualAudio}`);
+console.log('PASS  Portuguese + English audio is labeled Dual');
+
+const englishOnlyAudio = await render({
+  parsedFile: {
+    mediaInfoQuality: 'probe',
+    audioTracks: [{ lang: 'English', commentary: false, visualImpaired: false }]
+  }
+});
+assert.ok(!englishOnlyAudio.includes('🇧🇷 Português') && !englishOnlyAudio.includes('Dual'), `English-only audio received a Portuguese/Dual label: ${englishOnlyAudio}`);
+console.log('PASS  English-only audio does not receive a Portuguese label');
+
+console.log('Formatter stability suite: 27 scenarios passed.');
 console.log('Engine: official AIOStreams v2.39.3; this test requires the pinned local engine checkout.');

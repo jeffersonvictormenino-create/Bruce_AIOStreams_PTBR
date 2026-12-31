@@ -17,11 +17,11 @@ npx --yes tsx tests/formatter-performance.bench.ts
 
 The repository GitHub Actions workflow runs the same suites for pull requests and pushes to `main`, using Node.js 24 and the pinned official AIOStreams runtime. The performance benchmark is a smoke/diagnostic step, not a timing gate.
 
-The official runtime is checked out at tag `v2.39.3` under `node_modules/.cache/`; the test script verifies that exact tag and refuses to use a modified cached checkout. The Bruce Formatter itself is read from `Bruce_AIOStreams_PTBR.json`.
+The official runtime is checked out at tag `v2.39.3` under `node_modules/.cache/`; the test script verifies both the exact tag and pinned commit SHA (`8b3ca2afeda1c77427ee762bcd2ac1df572a006d`), and refuses to use a modified or mismatched cached checkout. The Bruce Formatter itself is read from `Bruce_AIOStreams_PTBR.json`.
 
 ## Performance benchmark
 
-The optional benchmark warms the compiled formatter, then measures repeated rendering for minimal streams, typical audio metadata, and a 40-track stress case. It reports median render time, throughput, output size, and the number of repeated audio-track filter expressions. Timings are diagnostic only: they are not CI pass/fail thresholds and should be compared on the same device/runtime. The benchmark does not change the Formatter output.
+The benchmark measures the first cold `format()` call (which includes asynchronous template compilation, stream-to-parse-value conversion and rendering), then compares a reused formatter instance against new formatter instances that hit the official runtime's shared compiled-template cache. It repeats this for minimal streams, typical audio metadata, and a 40-track stress case, reporting median time, throughput, output size and the 14 audio-filter occurrences. The official runtime caches compiled templates globally in a bounded LRU, so constructing a new formatter does not necessarily mean recompiling its templates. The public API does not expose conversion and rendering as separately measurable stages; this benchmark therefore does not pretend to isolate them. Timings are diagnostic only, not CI pass/fail thresholds, and should be compared on the same device/runtime. It does not measure addon/network fetching, metadata acquisition, UI startup, or Nuvio loading.
 
 ## Subtitle coverage
 
