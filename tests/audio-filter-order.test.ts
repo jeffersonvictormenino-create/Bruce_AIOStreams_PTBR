@@ -66,4 +66,26 @@ for (const testCase of audioCases) {
   assert.deepEqual(await production.format(stream), await reference.format(stream), 'Audio output changed for case: ' + testCase.id);
 }
 console.log('PASS optimized audio filter order preserves all ' + audioCases.length + ' audio filter case outputs');
-console.log('Audio filter order regression suite: 29 parity cases passed.');
+const semanticCases: Array<{ id: string; tracks: any[]; include: string[]; exclude: string[] }> = [
+  { id: 'commentary-flag', tracks: audioCases.find(x => x.id === 'commentary-flag')!.tracks, include: ['AAC'], exclude: ['EAC3'] },
+  { id: 'visual-impaired-flag', tracks: audioCases.find(x => x.id === 'visual-impaired-flag')!.tracks, include: ['AAC'], exclude: ['AC3'] },
+  { id: 'commentary-title', tracks: audioCases.find(x => x.id === 'commentary-title')!.tracks, include: ['AAC'], exclude: ['EAC3'] },
+  { id: 'audio-description-title', tracks: audioCases.find(x => x.id === 'audio-description-title')!.tracks, include: ['AAC'], exclude: ['AC3'] },
+  { id: 'audio-description-separators', tracks: audioCases.find(x => x.id === 'audio-description-separators')!.tracks, include: ['EAC3'], exclude: ['AAC'] },
+  { id: 'mixed-retained-and-excluded', tracks: audioCases.find(x => x.id === 'mixed-retained-and-excluded')!.tracks, include: ['EAC3', 'DTS'], exclude: ['AAC', 'AC3'] }
+];
+for (const testCase of semanticCases) {
+  const result = await production.format({
+    ...baseStream,
+    parsedFile: { mediaInfoQuality: 'probe', audioTracks: testCase.tracks }
+  } as any);
+  const output = `${result.name}\\n${result.description}`;
+  for (const expected of testCase.include) {
+    assert.ok(output.includes(expected), `${testCase.id}: expected retained audio marker ${expected}. Output: ${output}`);
+  }
+  for (const forbidden of testCase.exclude) {
+    assert.ok(!output.includes(forbidden), `${testCase.id}: excluded track marker ${forbidden} leaked into output. Output: ${output}`);
+  }
+}
+console.log('PASS direct audio filtering semantics for commentary, audio description and visual-impaired tracks');
+console.log('Audio filter order regression suite: 29 parity cases + 6 semantic cases passed.');
