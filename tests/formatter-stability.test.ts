@@ -147,6 +147,30 @@ assert.ok(usenet.includes('⚡'), `Cached Usenet status was not rendered: ${usen
 assert.ok(usenet.includes('Usenet'), `Usenet type label was not rendered: ${usenet}`);
 console.log('PASS  cached Usenet stream label');
 
+const debridWithoutService = await render({ service: undefined });
+assert.ok(!debridWithoutService.includes('⚡') && !debridWithoutService.includes('⏳'), `A stream without service metadata received a cache state: ${debridWithoutService}`);
+assert.ok(!debridWithoutService.includes('🧲'), `A stream without service metadata received an empty service label: ${debridWithoutService}`);
+console.log('PASS  Debrid without service metadata stays neutral');
+
+const debridWithoutShortName = await render({
+  service: { id: 'realdebrid', cached: true }
+});
+assert.ok(debridWithoutShortName.includes('⚡'), `Known cache state disappeared without a short name: ${debridWithoutShortName}`);
+assert.ok(!debridWithoutShortName.includes('🧲'), `Missing short name produced an empty service label: ${debridWithoutShortName}`);
+console.log('PASS  missing service short name is omitted');
+
+const p2p = await render({ type: 'p2p', service: undefined });
+assert.ok(p2p.includes('P2P'), `P2P type label was not rendered: ${p2p}`);
+console.log('PASS  P2P stream label');
+
+const youtube = await render({ type: 'youtube', service: undefined });
+assert.ok(youtube.includes('YT'), `YouTube type label was not rendered: ${youtube}`);
+console.log('PASS  YouTube stream label');
+
+const live = await render({ type: 'live', service: undefined });
+assert.ok(live.includes('Ao Vivo'), `Live stream label was not rendered: ${live}`);
+console.log('PASS  live stream label');
+
 const unknownType = await render({
   type: 'unknown',
   service: undefined,
@@ -156,5 +180,5 @@ assert.ok(!unknownType.includes('HTTP') && !unknownType.includes('P2P') && !unkn
 assert.ok(!/undefined|null|NaN|unknown_(string|number)_modifier/i.test(unknownType), `Unknown stream type leaked a placeholder: ${unknownType}`);
 console.log('PASS  unknown stream type does not invent a label');
 
-console.log('Formatter stability suite: 16 scenarios passed.');
+console.log('Formatter stability suite: 21 scenarios passed.');
 console.log('Engine: official AIOStreams v2.39.3; this test requires the pinned local engine checkout.');
