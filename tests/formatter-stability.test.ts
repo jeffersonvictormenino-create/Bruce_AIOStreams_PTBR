@@ -80,6 +80,21 @@ const uncachedDebrid = await render({ service: { id: 'realdebrid', shortName: 'R
 assert.ok(uncachedDebrid.includes('⏳'), `Uncached debrid status was not rendered: ${uncachedDebrid}`);
 console.log('PASS  uncached debrid status');
 
+const debridWithoutCacheMetadata = await render({
+  service: { id: 'realdebrid', shortName: 'RD' }
+});
+assert.ok(debridWithoutCacheMetadata.includes('🧲 RD'), `Debrid service label disappeared without cache metadata: ${debridWithoutCacheMetadata}`);
+assert.ok(!debridWithoutCacheMetadata.includes('⚡') && !debridWithoutCacheMetadata.includes('⏳'), `Missing cache metadata was incorrectly presented as cached/uncached: ${debridWithoutCacheMetadata}`);
+console.log('PASS  missing Debrid cache metadata does not invent a cache state');
+
+const usenetWithoutCacheMetadata = await render({
+  type: 'usenet',
+  service: { id: 'provider', shortName: 'NZB' }
+});
+assert.ok(usenetWithoutCacheMetadata.includes('Usenet'), `Usenet label disappeared without cache metadata: ${usenetWithoutCacheMetadata}`);
+assert.ok(!usenetWithoutCacheMetadata.includes('⚡') && !usenetWithoutCacheMetadata.includes('⏳'), `Missing Usenet cache metadata was incorrectly presented as cached/uncached: ${usenetWithoutCacheMetadata}`);
+console.log('PASS  missing Usenet cache metadata does not invent a cache state');
+
 const torbox = await render({ service: { id: 'torbox', shortName: 'TorBox', cached: true } });
 assert.equal(count(torbox, 'TB+'), 1, `TorBox marker was duplicated: ${torbox}`);
 assert.ok(!torbox.includes('🧲 TorBox'), `TorBox was rendered with a duplicate generic service label: ${torbox}`);
@@ -141,5 +156,5 @@ assert.ok(!unknownType.includes('HTTP') && !unknownType.includes('P2P') && !unkn
 assert.ok(!/undefined|null|NaN|unknown_(string|number)_modifier/i.test(unknownType), `Unknown stream type leaked a placeholder: ${unknownType}`);
 console.log('PASS  unknown stream type does not invent a label');
 
-console.log('Formatter stability suite: 14 scenarios passed.');
+console.log('Formatter stability suite: 16 scenarios passed.');
 console.log('Engine: official AIOStreams v2.39.3; this test requires the pinned local engine checkout.');
