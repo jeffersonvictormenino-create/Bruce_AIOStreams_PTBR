@@ -153,7 +153,8 @@ assert.ok(!debridWithoutService.includes('🧲'), `A stream without service meta
 console.log('PASS  Debrid without service metadata stays neutral');
 
 const debridWithoutShortName = await render({
-  service: { id: 'realdebrid', cached: true }
+  // Use an unknown provider ID: the official runtime derives RD for known Real-Debrid IDs.
+  service: { id: 'unknown-provider', cached: true }
 });
 assert.ok(debridWithoutShortName.includes('⚡'), `Known cache state disappeared without a short name: ${debridWithoutShortName}`);
 assert.ok(!debridWithoutShortName.includes('🧲'), `Missing short name produced an empty service label: ${debridWithoutShortName}`);
